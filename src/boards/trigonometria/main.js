@@ -53,7 +53,7 @@ function place(ids, position) { if (!editable())
     return; const valid = ids.filter(id => catalog.has(id)); if (placed().length + valid.length > LIMIT) {
     error('Puedes colocar hasta ' + LIMIT + ' fórmulas. Quita alguna antes de añadir más.');
     return;
-} drawing.activate('move'); const next = structuredClone(placed()); valid.forEach((id, i) => { const f = catalog.get(id), long = f.groups.reduce((n, g) => n + g.parts.reduce((m, p) => m + (p.tex || '').length, 0), 0) > 42, h = Math.min(.52, .16 + f.groups.length * .06 + (f.condition ? .06 : 0) + (long ? .06 : 0)), slot = nextPlacement(next, h, long ? .86 : .44), w = slot.w, x = position ? clamp(position.x, 0, 1 - w) : slot.x, y = position ? clamp(position.y, 0, 1 - h) : slot.y; next.push({ id: crypto.randomUUID(), formula: id, x, y, w, h, size: 24 }); }); commit(next); if (matchMedia('(max-width:850px)').matches)
+} drawing.activate('move'); const next = structuredClone(placed()); valid.forEach((id, i) => { const f = catalog.get(id), long = f.groups.reduce((n, g) => n + g.parts.reduce((m, p) => m + (p.tex || '').length, 0), 0) > 25 || !!f.condition, h = Math.min(.62, .25 + f.groups.length * .07 + (f.condition ? .10 : 0) + (long ? .05 : 0)), slot = nextPlacement(next, h, long ? .86 : .44), w = slot.w, x = position ? clamp(position.x, 0, 1 - w) : slot.x, y = position ? clamp(position.y, 0, 1 - h) : slot.y; next.push({ id: crypto.randomUUID(), formula: id, x, y, w, h, size: 24 }); }); commit(next); if (matchMedia('(max-width:850px)').matches)
     setPanel(false); }
 function refreshSelection() { const count = selected.size; $('place-selected').textContent = `Colocar seleccionadas (${count})`; $('place-selected').disabled = !editable() || !count; $('clear-selected').disabled = !count; }
 function library() {
@@ -176,3 +176,4 @@ if (live.mode === 'solo')
     $('live-slot').append(button('Clase', () => location.assign('/profesor/?board=trigonometria')));
 window.addEventListener('pageshow', library);
 render();
+
