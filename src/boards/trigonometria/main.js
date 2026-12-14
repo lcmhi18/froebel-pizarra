@@ -5,6 +5,7 @@ import '../fracciones/style.css';
 import './style.css';
 import { FORMULAS, CATEGORIES } from './catalog.js';
 import { formulaNode } from './math.js';
+import { diagram, CARD_COLORS } from './diagrams.js';
 import { LIMIT, validPlaced, nextPlacement } from './model.js';
 import { attachDrawing } from '../fracciones/annotations.js';
 import { CombinedAdapter } from '../operaciones-combinadas/adapter';
@@ -40,6 +41,18 @@ function contents(formula) { const body = el('div', undefined, 'formula-body' + 
 } if (formula.condition)
     body.append(el('p', formula.condition, 'formula-condition')); return body; }
 function error(message) { $('formula-error').hidden = !message; $('formula-error').textContent = message || ''; }
+function theme(card, formula) { card.style.setProperty('--formula-accent', CARD_COLORS[FORMULAS.findIndex(f => f.id === formula.id) % CARD_COLORS.length]); }
+function preview(formula) {
+    const dialog = $('formula-preview');
+    $('preview-title').textContent = formula.title;
+    const card = el('article', undefined, 'preview-card');
+    theme(card, formula);
+    card.append(diagram(formula), contents(formula));
+    $('preview-content').replaceChildren(card);
+    $('preview-place').disabled = !editable();
+    $('preview-place').onclick = () => { place([formula.id]); dialog.close(); };
+    dialog.showModal();
+}
 function commit(next, remember = true) { if (!editable())
     return; if (!validPlaced(next)) {
     error('No se pudo colocar esa fórmula. Usa hasta ' + LIMIT + ' tarjetas dentro del lienzo.');
@@ -53,7 +66,7 @@ function place(ids, position) { if (!editable())
     return; const valid = ids.filter(id => catalog.has(id)); if (placed().length + valid.length > LIMIT) {
     error('Puedes colocar hasta ' + LIMIT + ' fórmulas. Quita alguna antes de añadir más.');
     return;
-} drawing.activate('move'); const next = structuredClone(placed()); valid.forEach((id, i) => { const f = catalog.get(id), long = f.groups.reduce((n, g) => n + g.parts.reduce((m, p) => m + (p.tex || '').length, 0), 0) > 25 || !!f.condition, h = Math.min(.62, .25 + f.groups.length * .07 + (f.condition ? .10 : 0) + (long ? .05 : 0)), slot = nextPlacement(next, h, long ? .86 : .44), w = slot.w, x = position ? clamp(position.x, 0, 1 - w) : slot.x, y = position ? clamp(position.y, 0, 1 - h) : slot.y; next.push({ id: crypto.randomUUID(), formula: id, x, y, w, h, size: 24 }); }); commit(next); if (matchMedia('(max-width:850px)').matches)
+} drawing.activate('move'); const next = structuredClone(placed()); valid.forEach((id, i) => { const f = catalog.get(id), long = f.groups.some(g => g.parts.some(p => (p.tex || '').length > 42)) || !!f.condition || matchMedia('(max-width:600px)').matches, h = Math.min(.85, .55 + f.groups.length * .06 + (f.condition ? .08 : 0)), slot = nextPlacement(next, h, long ? .86 : .44), w = slot.w, x = position ? clamp(position.x, 0, 1 - w) : slot.x, y = position ? clamp(position.y, 0, 1 - h) : slot.y; next.push({ id: crypto.randomUUID(), formula: id, x, y, w, h, size: 24 }); }); commit(next);
     setPanel(false); }
 function refreshSelection() { const count = selected.size; $('place-selected').textContent = `Colocar seleccionadas (${count})`; $('place-selected').disabled = !editable() || !count; $('clear-selected').disabled = !count; }
 function library() {
@@ -80,7 +93,14 @@ function library() {
         check.onchange = () => { check.checked ? selected.add(f.id) : selected.delete(f.id); refreshSelection(); };
         label.append(check, el('span', f.title));
         heading.append(label);
-        card.append(heading, contents(f));
+        theme(card, f);
+        const illustration = el('div', undefined, 'formula-illustration');
+        const zoom = button('⌕', () => preview(f), 'formula-zoom');
+        zoom.setAttribute('aria-label', 'Ampliar vista de ' + f.title);
+        zoom.draggable = false;
+        zoom.onpointerdown = e => e.stopPropagation();
+        illustration.append(diagram(f), zoom);
+        card.append(illustration, heading, contents(f));
         const add = button('Colocar en la pizarra', () => place([f.id]), 'place-one');
         add.disabled = !editable();
         card.append(add);
@@ -111,6 +131,7 @@ function renderPlaced() { const list = placed(), key = JSON.stringify(list) + '|
     if (!f)
         continue;
     const card = el('article', undefined, 'placed-card');
+    theme(card, f);
     card.dataset.formula = item.formula;
     card.dataset.cardId = item.id;
     position(card, item);
@@ -127,6 +148,9 @@ function renderPlaced() { const list = placed(), key = JSON.stringify(list) + '|
     resize.setAttribute('aria-label', 'Redimensionar ' + f.title);
     resize.onpointerdown = e => gesture(e, item, card, 'resize');
     footer.append(el('span', 'Mueve desde el título'), smaller, bigger, resize);
+    const illustration = el('div', undefined, 'placed-illustration');
+    illustration.append(diagram(f));
+    body.prepend(illustration);
     card.append(header, body, footer);
     card.querySelectorAll('button').forEach(b => b.disabled = !editable());
     $('placed-formulas').append(card);
@@ -176,4 +200,3 @@ if (live.mode === 'solo')
     $('live-slot').append(button('Clase', () => location.assign('/profesor/?board=trigonometria')));
 window.addEventListener('pageshow', library);
 render();
-
