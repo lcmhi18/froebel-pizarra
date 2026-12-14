@@ -15,4 +15,5 @@ export const BOARD_MANIFEST = [
   {id:'intervalos',title:'Intervalos en ℤ · Álgebra de Primaria',path:'/boards/intervalos/',engine:'svg-js',localKeys:['tool','color','hideUpper','hideLower','largeBoard'],fieldKeys:['lesson'],permissions:BOARD_PERMISSIONS.intervalos},
   {id:'fracciones',title:'Fracciones · Aritmética de Primaria',path:'/boards/fracciones/',engine:'svg-js',localKeys:['tool','color','theme','exam'],fieldKeys:['lesson','drawing'],permissions:BOARD_PERMISSIONS.fracciones},
   {id:'taller-aritmetico',title:'Taller de Aritmética · Primaria',path:'/boards/taller-aritmetico/',engine:'svg-js',localKeys:['tool','color','exam','largeBoard','hideUpper','hideLower'],fieldKeys:['exercise','drawing'],permissions:BOARD_PERMISSIONS['taller-aritmetico']},
+  {id:'trigonometria',title:'Trigonometría · Secundaria',path:'/boards/trigonometria/',engine:'svg-js',localKeys:['tool','color','panel','search','category'],fieldKeys:['formulas','drawing'],permissions:BOARD_PERMISSIONS.trigonometria},
 ] as const;

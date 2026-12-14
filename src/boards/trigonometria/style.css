@@ -1,0 +1,120 @@
+:root{background:#e1f5ff;color:#082783;--card:#fff;--muted:#47628d}
+body{background:#e1f5ff}
+.academy{background:#0751ed;color:white;border:0}
+.academy a{color:white}
+.academy a:hover{background:#0043bd}
+.academy button{color:#082783}
+.trig-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:3px 0 20px}
+.trig-heading p{font-size:13px;font-weight:800;margin:0 0 5px}
+.trig-heading h1{font:600 38px/1.1 Fredoka,Nunito,sans-serif;text-align:left;display:block;padding:0;margin:0;border:0;background:none;box-shadow:none;text-shadow:none;color:#082783}
+.trig-actions{display:flex;gap:8px;flex-wrap:wrap}
+.trig-actions button{font-size:13px;border-color:#a3d1ff;background:#fff;box-shadow:0 4px #b0ddff;min-height:40px}
+#formula-toggle{background:#ffe332;border-color:#ebc91a}
+.trig-layout{display:grid;grid-template-columns:335px minmax(0,1fr);gap:18px;align-items:start}
+.trig-layout.panel-closed{grid-template-columns:minmax(0,1fr)}
+.formula-panel{background:#f8fdff;border:2px solid #a0d1ff;border-radius:23px;display:flex;flex-direction:column;max-height:calc(100vh - 235px);min-height:430px;padding:15px;position:sticky;top:12px}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.panel-title span{font-size:12px;color:#486689}
+.panel-title h2{font:600 29px Fredoka,Nunito,sans-serif;margin:1px 0 0}
+.panel-title button{font-size:25px;width:39px;min-height:39px;padding:0;box-shadow:none;border-color:#c3dcf8;background:#fff;border-radius:12px}
+.search-label,.category-label{font-size:12px;font-weight:800;display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
+.formula-panel input[type=search],.formula-panel select{width:100%;min-height:39px;border-color:#abcfff;font:600 15px Nunito,sans-serif;padding:7px 10px;border-radius:12px}
+.category-label select{font-size:13px}
+#formula-count{font-size:12px;color:#526e92;margin:2px 0 8px}
+#category-notes{font-size:12px;color:#476285;margin-bottom:10px}
+#category-notes summary{cursor:pointer;font-weight:800}
+#notes-content{max-height:170px;overflow:auto;background:white;border-radius:12px;padding:8px}
+#notes-content p{margin:8px 0;line-height:1.7}
+.formula-library{overflow:auto;min-height:100px;flex:1;padding:2px 4px 8px 1px;scrollbar-width:thin}
+.library-card{border:1px solid #c5ddfa;border-radius:16px;padding:12px;margin-bottom:11px;background:#fff}
+.library-heading label{display:flex;align-items:flex-start;gap:8px;font-size:14px;font-weight:800;line-height:1.3}
+.library-heading input{width:17px;height:17px;min-height:17px;flex:none;accent-color:#0754ed;margin:1px 0 0;padding:0}
+.formula-body{padding:11px 3px 5px;min-width:0;overflow:auto;color:#092a80}
+.formula-line{margin:0 0 9px}
+.formula-line:last-child{margin:0}
+.formula-line small{display:block;font:600 10px Nunito,sans-serif;color:#577299;margin-bottom:5px}
+.formula-value{font-size:20px;line-height:1.8;overflow-x:auto;padding:2px 0;scrollbar-width:thin}
+.formula-value math{font-size:1em;max-width:none}
+.formula-condition{font-size:11px;line-height:1.4;color:#556d8e;margin:8px 0 0}
+.place-one{font:800 12px Nunito,sans-serif;min-height:32px;padding:5px 9px;width:100%;border:1px solid #b6d5ff;border-radius:11px;background:#f0f8ff;box-shadow:none;margin-top:8px}
+.place-one:hover{background:#e0f1ff}
+.selection-actions{padding-top:12px;display:flex;gap:7px;align-items:center;background:#f8fdff;border-top:1px solid #d5e7ff}
+.selection-actions button{font-size:12px;min-height:38px;padding:7px 9px;box-shadow:none;border-color:#a4ccff}
+.selection-actions #place-selected{flex:1;background:#0754ed;color:white;border-color:#0754ed}
+.no-results{font-size:14px;line-height:1.5;color:#42618b}
+.canvas-column{min-width:0}
+.canvas-status{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;color:#315a93}
+.canvas-status>div{display:flex;gap:7px;flex-wrap:wrap}
+.canvas-status button{font-size:11px;min-height:32px;padding:5px 9px;border-color:#b8d6ff;background:#f9fdff;box-shadow:0 2px #c2e5ff;border-radius:10px}
+.trig-board{padding:0;min-height:680px;height:calc(100vh - 230px);border:2px solid #8ec8ff;box-shadow:0 5px #b8e4ff;border-radius:23px;background-color:#fff;background-image:linear-gradient(#eaf2fc 1px,transparent 1px),linear-gradient(90deg,#eaf2fc 1px,transparent 1px);background-size:24px 24px;overflow:hidden}
+#placed-formulas{position:absolute;inset:0;z-index:2;pointer-events:none}
+#empty-hint{position:absolute;left:9%;right:9%;top:24%;max-width:530px;pointer-events:none}
+#empty-hint>span{font:600 50px Fredoka,Nunito,sans-serif;color:#4b9edb;letter-spacing:8px}
+#empty-hint h2{font:600 30px/1.2 Fredoka,Nunito,sans-serif;color:#1d478a;margin:15px 0}
+#empty-hint p{font-size:15px;color:#5d789b;line-height:1.6;margin:0}
+.placed-card{position:absolute;display:flex;flex-direction:column;background:#ffffffeb;border:2px solid #9cc9ff;border-radius:17px;box-shadow:0 3px 0 #cce5fa;pointer-events:auto;overflow:hidden;min-width:0}
+.placed-heading{display:flex;align-items:center;gap:6px;background:#eaf5ff;padding:6px 8px;border-bottom:1px solid #d4e8ff}
+.placed-heading button{font:800 12px Nunito,sans-serif;min-height:28px;padding:3px 5px;border:0;box-shadow:none;background:transparent;border-radius:7px}
+.placed-heading button:hover{background:#d8edff}
+.placed-heading .move-formula{flex:1;text-align:left;cursor:grab;touch-action:none}
+.placed-heading>button:last-child{font-size:20px;flex:none;width:26px}
+.placed-card>.formula-body{flex:1;padding:10px 12px;overflow:auto}
+.placed-tools{display:flex;align-items:center;justify-content:flex-end;gap:5px;padding:4px 8px;background:#f6fbff;border-top:1px solid #e2effe}
+.placed-tools>span{font-size:9px;color:#6982a4;margin-right:auto}
+.placed-tools button{font:800 11px Nunito,sans-serif;min-height:24px;height:24px;padding:2px 6px;border:1px solid #bdd9f7;box-shadow:none;border-radius:7px;background:#fff}
+.placed-tools .resize-formula{cursor:nwse-resize;touch-action:none;font-size:19px;line-height:18px}
+.hidden-formulas .placed-card>.formula-body{filter:blur(8px);user-select:none}
+.toolbar{background:#f8fdff;border-color:#a4d4ff;box-shadow:0 4px #b8e1ff}
+.toolbar button,.toolbar .image-button{background:#fff;border-color:#afcefa;box-shadow:0 4px #b8dfff}
+.toolbar button.active{background:#ffe32c;border-color:#ebc91a}
+.text-options,.fraction-options{border-color:#a0cbff}
+.help{color:#3c6190}
+#formula-error{padding:12px 16px;background:#fff0dc;border:1px solid #efc684;border-radius:14px;font-size:14px;color:#8b4d12}
+.large-board .trig-board{height:82vh;min-height:680px}
+.large-board .academy{display:none}
+.large-board .trig-heading{margin-top:8px}
+
+@media(max-width:1100px){.trig-layout{grid-template-columns:290px minmax(0,1fr);gap:12px}
+.trig-heading{align-items:start}
+.trig-heading h1{font-size:32px}
+.trig-actions{max-width:340px;justify-content:flex-end}
+.formula-panel{padding:11px}
+.library-heading label{font-size:13px}
+.formula-value{font-size:18px}
+.canvas-status{align-items:start;flex-direction:column}
+.canvas-status>div{align-self:flex-end}
+}
+
+@media(max-width:850px){.trig-layout,.trig-layout.panel-closed{grid-template-columns:1fr}
+.trig-heading{flex-direction:column;gap:12px;margin-bottom:15px}
+.trig-heading h1{font-size:30px}
+.trig-actions{max-width:none;justify-content:flex-start}
+.trig-actions button{font-size:12px;min-height:36px;padding:6px 10px}
+.formula-panel{position:fixed;z-index:40;left:12px;right:12px;top:130px;bottom:185px;min-height:200px;max-height:none;box-shadow:0 12px 40px #174a8238}
+.formula-library{flex:1}
+.panel-title{margin-bottom:9px}
+.search-label,.category-label{margin-bottom:6px}
+.panel-title h2{font-size:25px}
+.trig-board{min-height:660px;height:75vh}
+.canvas-status{flex-direction:row;align-items:center;font-size:11px}
+.canvas-status>div{justify-content:flex-end}
+.canvas-status button{font-size:10px;min-height:30px}
+.placed-heading button{font-size:11px}
+.placed-tools>span{display:none}
+.placed-card>.formula-body{padding:8px}
+#empty-hint{left:8%;right:8%;top:25%}
+#empty-hint h2{font-size:25px}
+#empty-hint p{font-size:14px}
+.academy{font-size:12px;padding:7px 12px}
+.trig-heading p{font-size:12px}
+.formula-panel .selection-actions{padding-top:8px}
+}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}
+}
+
+
+.formula-body.formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.formula-grid .formula-condition{grid-column:1/-1}
+#notes-content{overflow-wrap:anywhere}
+.placed-card{user-select:none}

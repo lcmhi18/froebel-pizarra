@@ -125,6 +125,7 @@ function showLevel(level) {
   $('#subject-screen').hidden = true;
   $('#level-screen').hidden = false;
   $('.primary-extra-cards').hidden = level !== 'primaria';
+  $('.secondary-extra-cards').hidden = level !== 'secundaria';
   $('#student-panel').classList.add('course-open');
   $('#panel-header-image').src = courseHeader;
   $('#level-title').textContent = assets.name;
@@ -139,6 +140,7 @@ function showLevel(level) {
 document.querySelectorAll('[data-level]').forEach(button => button.addEventListener('click', () => showLevel(button.dataset.level)));
 document.querySelectorAll('[data-subject]').forEach(button => button.addEventListener('click', () => {
   if (!authenticated) return;
+  if (button.dataset.subject === 'trigonometria' && currentLevel === 'secundaria') { location.assign('/boards/trigonometria/'); return; }
   if (button.dataset.subject === 'aritmetica' && currentLevel === 'primaria') { location.assign('/aritmetica/'); return; }
   if (button.dataset.subject === 'razonamiento' && currentLevel === 'primaria') { location.assign('/boards/razonamiento/'); return; }
   if (button.dataset.subject === 'algebra' && currentLevel === 'primaria') { location.assign('/algebra/'); return; }

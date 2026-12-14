@@ -76,3 +76,5 @@
 .primary-courses .course-choice img{display:block;width:100%;height:auto}
 .extra-course-detail{position:absolute;left:20%;right:12%;bottom:8%;padding:8px 4px;background:white;border-radius:30px;color:#082ec0;font-size:clamp(14px,1.6vw,24px);font-weight:900;text-align:center}
 @media(max-width:760px){.primary-courses .course-mobile-title{width:60%;height:115px}.primary-courses .course-cards{gap:8px;padding:0 0 10px}.primary-courses .primary-extra-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 0 20px}.primary-courses .extra-course-title{font-size:clamp(12px,3vw,23px)}.extra-course-detail{left:8%;right:8%;font-size:11px;padding:4px 2px}#level-screen.primary-courses #back{left:2px;top:4px;font-size:14px;padding:7px 10px}}
+
+.secondary-extra-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0 2.4% 24px}.secondary-extra-cards[hidden]{display:none}.trig-choice .extra-course-title{font-size:clamp(17px,2.1vw,36px)}@media(max-width:760px){.secondary-extra-cards{grid-template-columns:1fr;padding:10px 0 22px}.trig-choice .extra-course-title{font-size:clamp(20px,5vw,36px)}}

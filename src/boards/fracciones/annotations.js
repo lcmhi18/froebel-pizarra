@@ -243,5 +243,5 @@ export function attachDrawing({ canvas, toolbar, textUI, fractionUI, canEdit, on
     } });
     new ResizeObserver(() => { canvas.width = stage.clientWidth; canvas.height = stage.clientHeight; paint(); }).observe(stage);
     refresh();
-    return { get: () => structuredClone(items), set: value => { textEditor.close(); items = structuredClone(value); selected = -1; gesture = null; history = []; refresh(); }, refresh, tool: () => tool };
+    return { get: () => structuredClone(items), set: value => { textEditor.close(); items = structuredClone(value); selected = -1; gesture = null; history = []; refresh(); }, refresh, activate:setTool, tool: () => tool };
 }
