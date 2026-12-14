@@ -5,6 +5,7 @@ import '../fracciones/style.css';
 import './style.css';
 import { FORMULAS, CATEGORIES } from './catalog.js';
 import { formulaNode } from './math.js';
+import { sectorGraphic } from './sector.js';
 const CARD_COLORS = ['#2563eb', '#f97316', '#7c3aed', '#db2777', '#16a34a', '#08918c'];
 import { LIMIT, validPlaced, nextPlacement } from './model.js';
 import { attachDrawing } from '../fracciones/annotations.js';
@@ -30,7 +31,7 @@ let drawing, placedKey = '', drawingKey = '', history = [], panelOpen = true, la
 const editable = () => adapter.canEdit, placed = () => (adapter.getState().fields.formulas || []).filter(f => FORMULAS.some(row => row.id === f.formula)), catalog = new Map(FORMULAS.map(f => [f.id, f]));
 const clean = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 function parts(target, list) { list.forEach(p => target.append(p.tex ? formulaNode(p.tex) : document.createTextNode(p.text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')))); }
-function contents(formula) { const body = el('div', undefined, 'formula-body' + (formula.groups.length >= 3 ? ' formula-grid' : '')); for (const group of formula.groups) {
+function contents(formula) { const body = el('div', undefined, 'formula-body' + (formula.groups.length >= 3 ? ' formula-grid' : '')); if (formula.graphic) { const illustration = el('div', undefined, 'sector-illustration'); illustration.append(sectorGraphic(formula.graphic)); body.append(illustration); } for (const group of formula.groups) {
     const line = el('div', undefined, 'formula-line');
     if (group.label)
         line.append(el('small', group.label));
@@ -66,7 +67,7 @@ function place(ids, position) { if (!editable())
     return; const valid = ids.filter(id => catalog.has(id)); if (placed().length + valid.length > LIMIT) {
     error('Puedes colocar hasta ' + LIMIT + ' fórmulas. Quita alguna antes de añadir más.');
     return;
-} drawing.activate('move'); const next = structuredClone(placed()); valid.forEach((id, i) => { const f = catalog.get(id), long = f.groups.some(g => g.parts.some(p => (p.tex || '').length > 42)) || !!f.condition || matchMedia('(max-width:600px)').matches, h = Math.min(.85, .25 + f.groups.length * .06 + (f.condition ? .08 : 0)), slot = nextPlacement(next, h, long ? .86 : .44), w = slot.w, x = position ? clamp(position.x, 0, 1 - w) : slot.x, y = position ? clamp(position.y, 0, 1 - h) : slot.y; next.push({ id: crypto.randomUUID(), formula: id, x, y, w, h, size: 24 }); }); commit(next);
+} drawing.activate('move'); const next = structuredClone(placed()); valid.forEach((id, i) => { const f = catalog.get(id), long = f.groups.some(g => g.parts.some(p => (p.tex || '').length > 42)) || !!f.condition || matchMedia('(max-width:600px)').matches, h = Math.min(.85, .25 + f.groups.length * .06 + (f.condition ? .08 : 0) + (f.graphic ? .28 : 0)), slot = nextPlacement(next, h, matchMedia('(max-width:600px)').matches ? .86 : f.graphic ? .28 : long ? .86 : .44), w = slot.w, x = position ? clamp(position.x, 0, 1 - w) : slot.x, y = position ? clamp(position.y, 0, 1 - h) : slot.y; next.push({ id: crypto.randomUUID(), formula: id, x, y, w, h, size: 24 }); }); commit(next);
     setPanel(false); }
 function refreshSelection() { const count = selected.size; $('place-selected').textContent = `Colocar seleccionadas (${count})`; $('place-selected').disabled = !editable() || !count; $('clear-selected').disabled = !count; }
 function library() {
@@ -105,6 +106,7 @@ function library() {
         add.disabled = !editable();
         card.append(add);
         $('formula-library').append(card);
+        requestAnimationFrame(() => fit(card, 24));
     }
     refreshSelection();
 }

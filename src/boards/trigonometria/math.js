@@ -1,5 +1,5 @@
 const n = (tag, children = [], text) => ({ tag, children, ...(text === undefined ? {} : { text }) });
-const symbols = { pi: 'π', theta: 'θ', alpha: 'α', pm: '±', mp: '∓', circ: '°', le: '≤', ge: '≥', ne: '≠', infty: '∞' };
+const symbols = { pi: 'π', theta: 'θ', alpha: 'α', pm: '±', mp: '∓', circ: '°', le: '≤', ge: '≥', ne: '≠', infty: '∞', cdot: '·' };
 const functions = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'arcsin', 'arccos', 'arctan']);
 export function normalizeFormula(tex) { return tex.replace(/(2?\\pi)\/(\\lvert\s*B\\rvert)/g, '\\frac{$1}{$2}').replace(/\((a\+b\+c)\)\/2/g, '\\frac{$1}{2}').replace(/(\\(?:sin|cos|tan|cot|sec|csc)\s*\\theta)\/(\\(?:sin|cos|tan|cot|sec|csc)\s*\\theta)/g, '\\frac{$1}{$2}').replace(/1\/(\\(?:sin|cos|tan|cot|sec|csc)\s*\\theta)/g, '\\frac{1}{$1}').replace(/(\\sqrt(?:\{\d+\}|\d+)|\\pi|[A-Za-z0-9]+)\/(\d+|[OAH])/g, '\\frac{$1}{$2}'); }
 /** Small closed TeX reader for this fixed catalogue; its output is MathML, never HTML. */

@@ -184,3 +184,11 @@ body{background:#e1f5ff}
 .formula-library .no-results{background:white;border:1px solid #b9d7fa;border-radius:12px;padding:18px;margin:0}
 .formula-card-actions{display:flex;justify-content:flex-end;padding:6px 8px}
 .formula-card-actions .formula-zoom{position:static;width:35px;height:35px;font-size:23px}
+.sector-illustration{grid-column:1/-1;background:white;border-radius:10px;margin-bottom:12px;padding:5px;display:grid;place-items:center}
+.sector-illustration svg{width:100%;max-width:330px;height:185px;display:block}
+.library-card .formula-body{flex:1}
+.preview-card .sector-illustration svg{height:245px;max-width:440px}
+.formula-grid .sector-illustration{grid-column:1/-1}
+#category-notes[hidden]{display:none}
+.library-card .formula-body.formula-grid{display:block}
+.library-card .formula-line{margin-bottom:14px}

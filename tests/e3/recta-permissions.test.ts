@@ -163,11 +163,12 @@ it('arithmetic workshop synchronizes teacher exercises and refuses student edits
  const before=await teacher.snapshot();for(const field of ['exercise','drawing']){student.send({type:'ops',ops:[op(student,field,field==='exercise'?lesson:drawing)]});expect((await student.next('error')).code).toBe('FORBIDDEN');}
  for(const value of [{...lesson,shown:999},{...lesson,bases:{value:'10',from:1,to:2}},{...lesson,topic:'other'}]){teacher.send({type:'ops',ops:[op(teacher,'exercise',value)]});expect((await teacher.next('error')).code).toBe('BAD_MESSAGE');}expect(await teacher.snapshot()).toEqual(before);
 });
-it('trigonometry remains empty while annotations reach pupils and removed formulas are rejected',async()=>{
+it('new trigonometry cards and annotations reach pupils while removed formulas are rejected',async()=>{
  const {teacher,student}=await fixture();teacher.send({type:'set_board',boardId:'trigonometria'});await student.next('snapshot_end');await teacher.next('snapshot_end');teacher.frames=[];student.frames=[];
  const card={id:'trig-test',formula:'4-1',x:.1,y:.1,w:.58,h:.3,size:24},op=(client:Client,field:string,value:unknown)=>({...client.operation({kind:'field',field,value}),boardId:'trigonometria'});
  const initial=op(teacher,'formulas',[]);teacher.send({type:'ops',ops:[initial]});expect((await student.next('ops',f=>f.ops[0].opId===initial.opId)).ops[0].value).toEqual([]);
 
+ const newCard={...card,formula:'sector-area-angulo'},added=op(teacher,'formulas',[newCard]);teacher.send({type:'ops',ops:[added]});expect((await student.next('ops',f=>f.ops[0].opId===added.opId)).ops[0].value).toEqual([newCard]);
  const notes=[{t:'text',runs:[{text:'sen',sup:false},{text:'2',sup:true},{text:' θ = 1/2\nOtra línea',sup:false}],fontSize:28,c:'#123abc',x1:.1,y1:.1,x2:.7,y2:.8},{t:'stroke',p:[[.1,.2],[.4,.6]],c:'#123abc',w:4}],note=op(teacher,'drawing',notes);teacher.send({type:'ops',ops:[note]});expect((await student.next('ops',f=>f.ops[0].opId===note.opId)).ops[0].value).toEqual(notes);
  const before=await teacher.snapshot();for(const field of ['formulas','drawing']){student.send({type:'ops',ops:[op(student,field,[])]});expect((await student.next('error')).code).toBe('FORBIDDEN');}
  for(const value of [[card],[{...card,formula:'unknown'}],[{...card,x:.9}],[{...card,size:100}],[card,card]]){teacher.send({type:'ops',ops:[op(teacher,'formulas',value)]});expect((await teacher.next('error')).code).toBe('BAD_MESSAGE');}expect(await teacher.snapshot()).toEqual(before);
