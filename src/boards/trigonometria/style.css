@@ -180,3 +180,7 @@ body{background:#e1f5ff}
 }
 .formula-value{overflow-y:hidden}
 .library-card .formula-value,.preview-card .formula-value,.placed-card .formula-value{overflow-y:hidden}
+.formula-library:has(.no-results){display:block;min-height:90px;max-height:none}
+.formula-library .no-results{background:white;border:1px solid #b9d7fa;border-radius:12px;padding:18px;margin:0}
+.formula-card-actions{display:flex;justify-content:flex-end;padding:6px 8px}
+.formula-card-actions .formula-zoom{position:static;width:35px;height:35px;font-size:23px}
