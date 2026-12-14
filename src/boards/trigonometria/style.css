@@ -192,3 +192,24 @@ body{background:#e1f5ff}
 #category-notes[hidden]{display:none}
 .library-card .formula-body.formula-grid{display:block}
 .library-card .formula-line{margin-bottom:14px}
+/* Independent width and height controls on every formula card. */
+.placed-tools{flex-wrap:wrap}
+.formula-dimensions{display:flex;flex:0 0 100%;gap:12px;justify-content:flex-end;padding:5px 0}
+.formula-dimensions[hidden]{display:none}
+.formula-dimensions label{display:flex;align-items:center;gap:4px;font:800 11px Nunito,sans-serif;color:#23426d}
+.formula-dimensions input{width:56px;min-height:28px;height:28px;padding:2px 4px;font:800 12px Nunito,sans-serif;border:1px solid #9fc4ed;border-radius:6px;background:white;color:#092a80}
+.placed-tools .size-formula{cursor:pointer;min-width:55px}
+.formula-handle{position:absolute;z-index:5;width:22px;height:22px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;touch-action:none}
+.formula-handle::after{content:'';position:absolute;inset:6px;background:white;border:2px solid #1474ef;border-radius:2px;box-shadow:0 0 0 1px white}
+.formula-handle:hover,.formula-handle:focus-visible{background:#bbe3ff88;outline:2px solid #1474ef;outline-offset:-2px}
+.formula-handle:disabled{display:none}
+.handle-n{top:0;left:calc(50% - 11px);cursor:ns-resize}
+.handle-s{bottom:0;left:calc(50% - 11px);cursor:ns-resize}
+.handle-e{right:0;top:calc(50% - 11px);cursor:ew-resize}
+.handle-w{left:0;top:calc(50% - 11px);cursor:ew-resize}
+.handle-ne{right:0;top:0;cursor:nesw-resize}
+.handle-nw{left:0;top:0;cursor:nwse-resize}
+.handle-se{right:0;bottom:0;cursor:nwse-resize}
+.handle-sw{left:0;bottom:0;cursor:nesw-resize}
+.placed-heading{padding-left:20px;padding-right:20px}
+.placed-tools{padding-left:20px;padding-right:20px}

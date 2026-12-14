@@ -5,7 +5,8 @@ const formula = (id,category,title,groups,condition='',graphic) => ({id,category
 export const CATEGORIES = [
  {id:1,title:'Circunferencia',notes:[[{text:'La ecuación x² + y² = 1 corresponde al centro (0, 0) y radio 1.'}]]},
  {id:2,title:'Sistema de medición angular',notes:[[{text:'S: medida sexagesimal; C: medida centesimal; R: medida en radianes. En la parametrización, k es el mismo valor en las tres medidas.'}]]},
- {id:3,title:'Área del sector circular',notes:[[{text:'θ debe estar en radianes. R y ℓ se expresan en la misma unidad; S se expresa en unidades cuadradas. Para el sector considerado: 0 < θ ≤ 2π.'}]]}
+ {id:3,title:'Área del sector circular',notes:[[{text:'θ debe estar en radianes. R y ℓ se expresan en la misma unidad; S se expresa en unidades cuadradas. Para el sector considerado: 0 < θ ≤ 2π.'}]]},
+ {id:4,title:'Casos particulares del sector circular',notes:[[{text:'En los casos de rodadura se supone que la rueda no desliza. Lc es la longitud recorrida por el centro; r es el radio de la rueda y debe ser positivo. Lc y r deben estar en la misma unidad. En el suelo circular exterior, R es el radio del suelo y la trayectoria del centro tiene radio R + r. θ se expresa en radianes.'}]]}
 ];
 export const FORMULAS = [
  formula('circ-distancia',1,'Diferencia entre dos puntos',[
@@ -47,5 +48,22 @@ export const FORMULAS = [
  ],'ℓ es la longitud del arco y R el radio, ambos en la misma unidad.','sector'),
  formula('sector-area-arco-angulo',3,'Área con arco y ángulo',[
   group('S=\\frac{ℓ^2}{2\\theta}')
- ],'θ en radianes y distinto de cero. Equivalente a S = θR²/2 porque ℓ = θR.','sector')
+ ],'θ en radianes y distinto de cero. Equivalente a S = θR²/2 porque ℓ = θR.','sector'),
+ formula('caso-sector-circular',4,'Sector circular',[
+  group('ℓ=\\theta\\cdot r')
+ ],'r: radio · θ: ángulo central en radianes · ℓ: longitud del arco.','case-sector'),
+ formula('caso-numero-vueltas',4,'Número de vueltas',[
+  group('n_v=\\frac{L_c}{2\\pi\\cdot r}')
+ ],'Lc: longitud que recorre el centro; r: radio de la rueda. Rodadura sin deslizamiento y longitudes en la misma unidad.','rolling'),
+ formula('caso-superficie-horizontal',4,'Superficie plana horizontal',[
+  group('n_v=\\frac{L_c}{2\\pi\\cdot r}')
+ ],'El centro recorre una línea horizontal. Lc y r en la misma unidad; la rueda no desliza.','flat'),
+ formula('caso-superficie-curva',4,'Superficie circular curva',[
+  group('n_v=\\frac{L_c}{2\\pi\\cdot r}')
+ ],'R: radio del suelo circular · r: radio de la rueda · θ: ángulo de A a B · Lc: trayectoria del centro. Rodadura exterior sin deslizamiento.','curved'),
+ formula('caso-trayectoria-centro',4,'El centro describe un sector circular',[
+  group('L_c=\\theta\\cdot(R+r)','Arco que describe el centro'),
+  group('n_v=\\frac{L_c}{2\\pi\\cdot r}','Número de vueltas'),
+  group('\\theta_{\\mathrm{rad}}=\\frac{A^\\circ\\cdot\\pi}{180^\\circ}','Si el ángulo está en grados')
+ ],'Rodadura por el exterior del suelo circular, sin deslizar. θ en radianes; R, r y Lc en la misma unidad.','center-sector')
 ];

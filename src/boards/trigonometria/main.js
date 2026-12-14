@@ -7,7 +7,7 @@ import { FORMULAS, CATEGORIES } from './catalog.js';
 import { formulaNode } from './math.js';
 import { sectorGraphic } from './sector.js';
 const CARD_COLORS = ['#2563eb', '#f97316', '#7c3aed', '#db2777', '#16a34a', '#08918c'];
-import { LIMIT, validPlaced, nextPlacement } from './model.js';
+import { LIMIT, validPlaced, nextPlacement, resizePlaced } from './model.js';
 import { attachDrawing } from '../fracciones/annotations.js';
 import { CombinedAdapter } from '../operaciones-combinadas/adapter';
 import { attachLive } from '../../live/attach';
@@ -27,6 +27,7 @@ const $ = id => document.getElementById(id), el = (tag, text, cls) => { const n 
 const icons = { pencil, text, ruler, image, hand, eraser, undo, trash, 'eye-closed': eyeClosed, eye };
 document.querySelectorAll('[data-icon]').forEach(n => { const img = el('img'); img.src = icons[n.dataset.icon]; img.alt = ''; n.append(img); });
 const query = new URLSearchParams(location.search), adapter = new CombinedAdapter(query.has('room') && query.get('role') !== 'teacher' ? 'student' : 'teacher'), selected = new Set();
+let dimensionsOpen = null;
 let drawing, placedKey = '', drawingKey = '', history = [], panelOpen = true, large = false, previousPanel = true, libraryRole, exam = false;
 const editable = () => adapter.canEdit, placed = () => (adapter.getState().fields.formulas || []).filter(f => FORMULAS.some(row => row.id === f.formula)), catalog = new Map(FORMULAS.map(f => [f.id, f]));
 const clean = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -111,15 +112,14 @@ function library() {
     refreshSelection();
 }
 function setPanel(open) { panelOpen = open; $('formula-panel').hidden = !open; $('trig-layout').classList.toggle('panel-closed', !open); $('formula-toggle').textContent = open ? 'Ocultar fórmulas' : 'Mostrar fórmulas'; $('formula-toggle').setAttribute('aria-expanded', String(open)); }
-function gesture(event, item, node, kind) { if (!editable() || drawing.tool() !== 'move')
+function gesture(event, item, node, kind) { if (!editable() || (kind === 'move' && drawing.tool() !== 'move'))
     return; event.preventDefault(); event.stopPropagation(); const handle = event.currentTarget; handle.setPointerCapture(event.pointerId); const rect = $('board').getBoundingClientRect(), start = { x: event.clientX, y: event.clientY }, original = { ...item }; let next = { ...item }; const move = e => { const dx = (e.clientX - start.x) / rect.width, dy = (e.clientY - start.y) / rect.height; if (kind === 'move') {
     next.x = clamp(original.x + dx, 0, 1 - next.w);
     next.y = clamp(original.y + dy, 0, 1 - next.h);
 }
 else {
-    next.w = clamp(original.w + dx, .18, Math.min(.95, 1 - next.x));
-    next.h = clamp(original.h + dy, .12, Math.min(.9, 1 - next.y));
-} position(node, next); fit(node, next.size); }; const finish = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', end); handle.removeEventListener('pointercancel', cancel); }; const end = () => { finish(); commit(placed().map(f => f.id === item.id ? next : f)); }; const cancel = () => { finish(); position(node, original); fit(node, original.size); }; handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', cancel); }
+    next = resizePlaced(original, dx, dy, kind);
+} position(node, next); fit(node, next.size); }; const finish = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', end); handle.removeEventListener('pointercancel', cancel); }; const end = () => { finish(); if (JSON.stringify(next) !== JSON.stringify(original)) commit(placed().map(f => f.id === item.id ? next : f)); }; const cancel = () => { finish(); position(node, original); fit(node, original.size); }; handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', cancel); }
 function position(node, item) { Object.assign(node.style, { left: item.x * 100 + '%', top: item.y * 100 + '%', width: item.w * 100 + '%', height: item.h * 100 + '%' }); }
 function fit(node, size) { const width = node.querySelector('.formula-body').clientWidth - 20; for (const m of node.querySelectorAll('math')) {
     m.style.fontSize = size + 'px';
@@ -144,14 +144,48 @@ function renderPlaced() { const list = placed(), key = JSON.stringify(list) + '|
     remove.setAttribute('aria-label', 'Quitar ' + f.title);
     header.append(move, remove);
     const body = contents(f), footer = el('div', undefined, 'placed-tools');
-    const smaller = button('A−', () => commit(placed().map(p => p.id === item.id ? { ...p, size: Math.max(14, p.size - 2) } : p))), bigger = button('A+', () => commit(placed().map(p => p.id === item.id ? { ...p, size: Math.min(44, p.size + 2) } : p))), resize = button('↘', () => { }, 'resize-formula');
+    const dimensions = el('div', undefined, 'formula-dimensions'), dimensionInputs = {};
+    dimensions.hidden = dimensionsOpen !== item.id;
+    for (const [axis, caption, edge] of [['w', 'Ancho', 'e'], ['h', 'Alto', 's']]) {
+        const label = el('label', caption + ' '), input = el('input');
+        input.type = 'number'; input.min = axis === 'w' ? 18 : 12;
+        input.max = Math.floor(Math.min(axis === 'w' ? .95 : .9, 1 - item[axis === 'w' ? 'x' : 'y']) * 100);
+        input.step = '1'; input.value = String(Math.round(item[axis] * 100));
+        input.dataset.initialValue = input.value;
+        input.setAttribute('aria-label', caption + ' en porcentaje de ' + f.title);
+        dimensionInputs[axis] = input;
+        label.append(input, document.createTextNode('%')); dimensions.append(label);
+    }
+    const applyDimensions = () => {
+        const w = dimensionInputs.w.valueAsNumber, h = dimensionInputs.h.valueAsNumber;
+        if (!Number.isFinite(w) || !Number.isFinite(h)) return;
+        const dx = dimensionInputs.w.value === dimensionInputs.w.dataset.initialValue ? 0 : w / 100 - item.w;
+        const dy = dimensionInputs.h.value === dimensionInputs.h.dataset.initialValue ? 0 : h / 100 - item.h;
+        if (!dx && !dy) return;
+        const changed = resizePlaced(item, dx, dy, 'se');
+        commit(placed().map(p => p.id === item.id ? changed : p));
+    };
+    const applySize = button('Aplicar', applyDimensions);
+    applySize.setAttribute('aria-label', 'Aplicar tamaño de ' + f.title);
+    dimensions.append(applySize);
+    dimensions.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); applyDimensions(); } };
+    const smaller = button('A−', () => commit(placed().map(p => p.id === item.id ? { ...p, size: Math.max(14, p.size - 2) } : p))), bigger = button('A+', () => commit(placed().map(p => p.id === item.id ? { ...p, size: Math.min(44, p.size + 2) } : p))), resize = button('Tamaño', () => { dimensions.hidden = !dimensions.hidden; dimensionsOpen = dimensions.hidden ? null : item.id; resize.setAttribute('aria-expanded', String(!dimensions.hidden)); }, 'size-formula');
     smaller.setAttribute('aria-label', 'Reducir ' + f.title);
     bigger.setAttribute('aria-label', 'Ampliar ' + f.title);
     resize.setAttribute('aria-label', 'Redimensionar ' + f.title);
-    resize.onpointerdown = e => gesture(e, item, card, 'resize');
-    footer.append(el('span', 'Mueve desde el título'), smaller, bigger, resize);
+    resize.setAttribute('aria-expanded', String(!dimensions.hidden));
+    footer.append(el('span', 'Arrastra los bordes'), smaller, bigger, resize, dimensions);
     card.append(header, body, footer);
-    card.querySelectorAll('button').forEach(b => b.disabled = !editable());
+    const edges = { n: 'alto desde arriba', s: 'alto desde abajo', e: 'ancho desde la derecha', w: 'ancho desde la izquierda', ne: 'tamaño desde arriba a la derecha', nw: 'tamaño desde arriba a la izquierda', se: 'tamaño desde abajo a la derecha', sw: 'tamaño desde abajo a la izquierda' };
+    for (const [edge, caption] of Object.entries(edges)) {
+        const handle = button('', () => {}, 'formula-handle handle-' + edge);
+        handle.setAttribute('aria-label', 'Cambiar ' + caption + ' de ' + f.title);
+        handle.title = caption;
+        handle.onpointerdown = e => gesture(e, item, card, edge);
+        handle.onkeydown = e => { const steps = { ArrowLeft: [-.01, 0], ArrowRight: [.01, 0], ArrowUp: [0, -.01], ArrowDown: [0, .01] }; const step = steps[e.key]; if (!step || !editable()) return; e.preventDefault(); const changed = resizePlaced(item, step[0], step[1], edge); commit(placed().map(p => p.id === item.id ? changed : p)); };
+        card.append(handle);
+    }
+    card.querySelectorAll('button,input').forEach(b => b.disabled = !editable());
     $('placed-formulas').append(card);
     requestAnimationFrame(() => fit(card, item.size));
 } drawing?.refresh(); }
